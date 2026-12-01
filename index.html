@@ -3,26 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UrbanStyle Store — Online Shop</title>
+  <title>UrbanStyle Store — Premium Online Shopping</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <!-- Top Offer Strip -->
+  <div class="announcement-bar">
+    <span>⚡ Flat Free Delivery on Orders Above ₹999 · Instant WhatsApp &amp; UPI Checkout</span>
+  </div>
+
   <!-- Header -->
   <header class="navbar">
     <div class="container nav-inner">
-      <div class="brand">
+      <a href="#" class="brand">
         <span class="brand-logo">US</span>
         <div>
           <div id="nav-shop-name" class="brand-name">UrbanStyle Store</div>
           <div id="nav-tagline" class="brand-tagline">Trendy Fashion &amp; Everyday Essentials</div>
         </div>
-      </div>
+      </a>
       <nav class="nav-links">
-        <a href="#products">Products</a>
-        <a href="#about">Shop Info</a>
-        <button id="open-admin-btn" class="btn-outline">Admin</button>
-        <button id="open-cart-btn" class="btn-primary">
-          Cart <span id="cart-count" class="badge">0</span>
+        <a href="#products">Collection</a>
+        <a href="#why-us">Why Us</a>
+        <a href="#about">Contact</a>
+        <button id="open-cart-btn" class="btn-primary cart-trigger" aria-label="Open Shopping Cart">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <span>Bag</span>
+          <span id="cart-count" class="badge">0</span>
         </button>
       </nav>
     </div>
@@ -31,34 +38,39 @@
   <!-- Hero Section -->
   <section class="hero">
     <div class="container hero-grid">
-      <div>
-        <span class="pill">Free Delivery Above ₹999</span>
-        <h1 id="hero-title">Order Directly From Our Store With Instant WhatsApp &amp; UPI Checkout</h1>
+      <div class="hero-content">
+        <span class="pill">★ Trusted Local &amp; Online Store · Meerut</span>
+        <h1 id="hero-title">Curated Style Delivered Straight to Your Doorstep</h1>
         <p id="hero-subtitle" class="hero-sub">
-          Browse quality products, add to cart, pay via UPI QR or Cash on Delivery, and send your order directly to our store.
+          Shop handpicked fashion &amp; daily essentials with transparent pricing, instant UPI payment, Cash on Delivery, and direct WhatsApp order support.
         </p>
         <div class="hero-actions">
-          <a href="#products" class="btn-primary btn-lg">Explore Products</a>
-          <a id="hero-wa-link" href="#" target="_blank" rel="noopener" class="btn-whatsapp btn-lg">Order on WhatsApp</a>
+          <a href="#products" class="btn-primary btn-lg">Shop Collection →</a>
+          <a id="hero-wa-link" href="#" target="_blank" rel="noopener" class="btn-whatsapp btn-lg">Chat on WhatsApp</a>
         </div>
         <div class="trust-row">
-          <span>✓ Fast Dispatch</span>
-          <span>✓ Easy UPI &amp; COD</span>
-          <span>✓ Direct Store Support</span>
+          <div class="trust-item"><span>✓</span> Same-Day Dispatch</div>
+          <div class="trust-item"><span>✓</span> Secure UPI &amp; COD</div>
+          <div class="trust-item"><span>✓</span> Easy Size Exchange</div>
         </div>
       </div>
+
       <div class="hero-card">
-        <div class="store-card-header">
-          <span class="dot"></span> Live Storefront Ready
+        <div class="store-card-top">
+          <span class="live-pill"><span class="dot"></span> Store Open Now</span>
+          <span class="verified-tag">Verified Seller</span>
         </div>
         <h3 id="card-shop-name">UrbanStyle Store</h3>
-        <p id="card-address">Shop No. 14, Main Market, Meerut, Uttar Pradesh</p>
-        <p id="card-timings"><strong>Timings:</strong> Mon - Sun, 10:00 AM - 9:00 PM</p>
-        <p id="card-phone"><strong>WhatsApp / Call:</strong> +91 8077913486</p>
-        <p id="card-email"><strong>Email:</strong> priyanshuhihuyarr@gmail.com</p>
+        <p id="card-address" class="card-line">📍 Shop No. 14, Main Market, Meerut, Uttar Pradesh</p>
+        <p id="card-timings" class="card-line">🕒 Mon - Sun, 10:00 AM - 9:00 PM</p>
+        <p id="card-phone" class="card-line">📞 +91 8077913486</p>
+        <p id="card-email" class="card-line">✉️ priyanshuhihuyarr@gmail.com</p>
         <div class="upi-box">
-          <span>UPI ID:</span>
-          <strong id="card-upi">urbanstyle@upi</strong>
+          <div>
+            <small>Direct UPI Payment</small>
+            <div id="card-upi" class="upi-val">urbanstyle@upi</div>
+          </div>
+          <button type="button" id="copy-upi-btn" class="btn-copy">Copy UPI</button>
         </div>
       </div>
     </div>
@@ -69,16 +81,22 @@
     <div class="container">
       <div class="section-head">
         <div>
-          <h2>Our Products</h2>
-          <p class="muted">Select items to add to your cart and place an order.</p>
+          <span class="section-eyebrow">CATALOG</span>
+          <h2>Featured Products</h2>
+          <p class="muted">Tap any product for quick details or add straight to your shopping bag.</p>
         </div>
         <div class="controls-bar">
-          <input type="text" id="search-input" class="input" placeholder="Search products..." />
+          <input type="search" id="search-input" class="input" placeholder="Search shirts, kurtis, bags..." />
+          <select id="sort-select" class="input select-compact" aria-label="Sort products">
+            <option value="featured">Sort: Featured</option>
+            <option value="low">Price: Low to High</option>
+            <option value="high">Price: High to Low</option>
+          </select>
         </div>
       </div>
 
       <div id="category-tabs" class="tabs">
-        <button class="tab active" data-category="All">All</button>
+        <button class="tab active" data-category="All">All Items</button>
         <button class="tab" data-category="Men">Men</button>
         <button class="tab" data-category="Women">Women</button>
         <button class="tab" data-category="Accessories">Accessories</button>
@@ -88,31 +106,53 @@
     </div>
   </section>
 
+  <!-- Highlights Strip -->
+  <section id="why-us" class="highlights-section">
+    <div class="container highlights-grid">
+      <div class="highlight-card">
+        <div class="hl-icon">🚚</div>
+        <h4>Free Shipping ₹999+</h4>
+        <p>Flat ₹50 delivery below ₹999, completely free above ₹999.</p>
+      </div>
+      <div class="highlight-card">
+        <div class="hl-icon">💳</div>
+        <h4>Instant UPI &amp; COD</h4>
+        <p>Pay via any UPI app (GPay, PhonePe, Paytm) or Cash on Delivery.</p>
+      </div>
+      <div class="highlight-card">
+        <div class="hl-icon">💬</div>
+        <h4>Direct Store Support</h4>
+        <p>Instant order confirmation and tracking updates on WhatsApp.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- About & Contact Section -->
   <section id="about" class="section section-alt">
     <div class="container about-grid">
       <div>
-        <h2>About &amp; Store Details</h2>
+        <span class="section-eyebrow">STOREFRONT</span>
+        <h2>Visit or Contact Our Store</h2>
         <p class="muted">
-          Have a custom order or bulk inquiry? Reach out directly by phone, WhatsApp, or email.
+          Questions about sizing, bulk orders, or custom requests? Connect directly with our team.
         </p>
         <ul class="info-list">
-          <li><strong>Store Name:</strong> <span id="about-name">UrbanStyle Store</span></li>
-          <li><strong>Address:</strong> <span id="about-address">Shop No. 14, Main Market, Meerut, Uttar Pradesh</span></li>
-          <li><strong>Phone / WhatsApp:</strong> <span id="about-phone">+91 8077913486</span></li>
-          <li><strong>Email:</strong> <span id="about-email">priyanshuhihuyarr@gmail.com</span></li>
-          <li><strong>Hours:</strong> <span id="about-timings">Mon - Sun, 10:00 AM - 9:00 PM</span></li>
+          <li><strong>Store Name</strong><span id="about-name">UrbanStyle Store</span></li>
+          <li><strong>Address</strong><span id="about-address">Shop No. 14, Main Market, Meerut, Uttar Pradesh</span></li>
+          <li><strong>WhatsApp / Call</strong><span id="about-phone">+91 8077913486</span></li>
+          <li><strong>Email</strong><span id="about-email">priyanshuhihuyarr@gmail.com</span></li>
+          <li><strong>Working Hours</strong><span id="about-timings">Mon - Sun, 10:00 AM - 9:00 PM</span></li>
         </ul>
       </div>
       <div class="qr-panel">
-        <h3>Quick UPI Payment Info</h3>
-        <p class="muted">Scan or use the UPI ID during checkout and enter your 12-digit UTR/Transaction ID.</p>
+        <h3>Express UPI Checkout</h3>
+        <p class="muted">Pay directly using our verified UPI ID at checkout and paste your 12-digit UTR reference.</p>
         <div class="qr-box">
-          <div class="qr-mock">UPI QR</div>
+          <div class="qr-mock">UPI<br/>PAY</div>
           <div>
-            <div><strong>Pay To:</strong> <span id="qr-shop-name">UrbanStyle Store</span></div>
-            <div><strong>UPI ID:</strong> <span id="qr-upi-id">urbanstyle@upi</span></div>
-            <small class="muted">Delivery: Free above ₹999, otherwise ₹50</small>
+            <div class="qr-title" id="qr-shop-name">UrbanStyle Store</div>
+            <div class="qr-id">UPI ID: <strong id="qr-upi-id">urbanstyle@upi</strong></div>
+            <small class="muted">Supports GPay · PhonePe · Paytm · BHIM</small>
           </div>
         </div>
       </div>
@@ -125,18 +165,33 @@
       <div>
         <strong id="footer-shop-name">UrbanStyle Store</strong> · <span id="footer-contact">+91 8077913486 | priyanshuhihuyarr@gmail.com</span>
       </div>
-      <div class="credit">Website by priyanshu ( martiiinya )</div>
+      <div id="secret-footer-trigger" class="credit">Website by priyanshu ( martiiinya )</div>
     </div>
   </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Product Quick View Modal -->
+  <div id="quickview-overlay" class="overlay center-overlay hidden">
+    <div class="modal qv-modal">
+      <div class="drawer-header">
+        <h3>Product Details</h3>
+        <button id="close-qv-btn" class="icon-btn" aria-label="Close">&times;</button>
+      </div>
+      <div id="qv-body" class="drawer-body"></div>
+    </div>
+  </div>
 
   <!-- Cart & Checkout Drawer -->
   <div id="cart-overlay" class="overlay hidden">
     <div class="drawer">
       <div class="drawer-header">
-        <h3>Your Cart &amp; Checkout</h3>
-        <button id="close-cart-btn" class="icon-btn">&times;</button>
+        <h3>Shopping Bag &amp; Checkout</h3>
+        <button id="close-cart-btn" class="icon-btn" aria-label="Close Cart">&times;</button>
       </div>
       <div class="drawer-body">
+        <div id="free-ship-bar" class="ship-bar hidden"></div>
         <div id="cart-items" class="cart-items"></div>
 
         <div id="cart-summary" class="summary-box hidden">
@@ -145,34 +200,34 @@
           <div class="summary-row total"><span>Total Payable</span><span id="sum-total">₹0</span></div>
 
           <form id="checkout-form" class="checkout-form">
-            <h4>Customer &amp; Delivery Details</h4>
+            <h4>Delivery Details</h4>
             <input type="text" id="cust-name" class="input" placeholder="Full Name *" required />
-            <input type="tel" id="cust-phone" class="input" placeholder="Mobile Number (10 digits) *" required />
-            <input type="text" id="cust-address" class="input" placeholder="Full Address &amp; Landmark *" required />
-            <input type="text" id="cust-pincode" class="input" placeholder="Pincode *" required />
+            <input type="tel" id="cust-phone" class="input" placeholder="10-Digit Mobile Number *" pattern="[0-9]{10}" maxlength="10" required />
+            <input type="text" id="cust-address" class="input" placeholder="House / Street / Landmark *" required />
+            <input type="text" id="cust-pincode" class="input" placeholder="6-Digit Pincode *" pattern="[0-9]{6}" maxlength="6" required />
 
-            <h4>Payment Method</h4>
+            <h4>Select Payment Mode</h4>
             <label class="radio-card">
               <input type="radio" name="payment" value="UPI" checked />
-              <span>UPI / QR Code (Pay to <strong id="checkout-upi">urbanstyle@upi</strong>)</span>
+              <span>UPI Payment (Pay to <strong id="checkout-upi">urbanstyle@upi</strong>)</span>
             </label>
             <div id="utr-field-wrap" class="utr-wrap">
-              <input type="text" id="cust-utr" class="input" placeholder="Enter UPI Transaction / UTR ID (optional for test)" />
+              <input type="text" id="cust-utr" class="input" placeholder="12-Digit UPI UTR / Ref No." />
             </div>
             <label class="radio-card">
               <input type="radio" name="payment" value="COD" />
               <span>Cash on Delivery (COD)</span>
             </label>
 
-            <button type="submit" class="btn-primary btn-full">Place Order</button>
+            <button type="submit" class="btn-primary btn-full btn-lg">Confirm &amp; Place Order</button>
           </form>
         </div>
 
         <div id="order-confirmation" class="confirmation-box hidden">
-          <h4>Order Placed!</h4>
+          <h4>✓ Order Confirmed!</h4>
           <p id="conf-details"></p>
           <div class="conf-actions">
-            <a id="conf-wa-btn" href="#" target="_blank" rel="noopener" class="btn-whatsapp btn-full">Send Order Details on WhatsApp</a>
+            <a id="conf-wa-btn" href="#" target="_blank" rel="noopener" class="btn-whatsapp btn-full btn-lg">Send Order on WhatsApp</a>
             <button id="conf-new-order" type="button" class="btn-outline btn-full">Continue Shopping</button>
           </div>
         </div>
@@ -180,42 +235,49 @@
     </div>
   </div>
 
-  <!-- Admin Modal -->
-  <div id="admin-overlay" class="overlay hidden">
+  <!-- Hidden Owner / Admin Modal (No public button, no password hint) -->
+  <div id="admin-overlay" class="overlay center-overlay hidden">
     <div class="modal">
       <div class="drawer-header">
-        <h3>Store Admin Panel</h3>
-        <button id="close-admin-btn" class="icon-btn">&times;</button>
+        <h3>Store Management</h3>
+        <button id="close-admin-btn" class="icon-btn" aria-label="Close">&times;</button>
       </div>
       <div class="drawer-body">
         <div id="admin-login-box">
-          <p class="muted">Enter admin password to manage products, shop details, and orders (Default: <code>admin123</code>).</p>
-          <form id="admin-login-form" class="checkout-form">
-            <input type="password" id="admin-pass" class="input" placeholder="Admin Password" required />
-            <button type="submit" class="btn-primary btn-full">Login to Admin</button>
+          <p class="muted">Authorized personnel only. Enter your access PIN to continue.</p>
+          <form id="admin-login-form" class="checkout-form" autocomplete="off">
+            <input type="password" id="admin-pass" class="input" placeholder="Enter Access Password" required />
+            <p id="admin-err" class="error-text hidden">Incorrect access password.</p>
+            <button type="submit" class="btn-primary btn-full">Unlock Dashboard</button>
           </form>
         </div>
 
         <div id="admin-dashboard" class="hidden">
           <div class="admin-tabs">
-            <button class="tab active" data-atab="add-prod">Add Product</button>
-            <button class="tab" data-atab="manage-prod">Products</button>
-            <button class="tab" data-atab="shop-cfg">Shop Settings</button>
+            <button class="tab active" data-atab="add-prod">+ Add Product</button>
+            <button class="tab" data-atab="manage-prod">Catalog (<span id="prod-count">0</span>)</button>
+            <button class="tab" data-atab="shop-cfg">Store Info</button>
             <button class="tab" data-atab="orders-tab">Orders (<span id="order-count">0</span>)</button>
           </div>
 
           <div id="atab-add-prod" class="atab-panel">
             <form id="add-product-form" class="checkout-form">
               <input type="text" id="prod-name" class="input" placeholder="Product Name *" required />
-              <input type="number" id="prod-price" class="input" placeholder="Price in ₹ *" min="1" required />
-              <select id="prod-cat" class="input">
-                <option value="Men">Men</option>
-                <option value="Women">Women</option>
-                <option value="Accessories">Accessories</option>
-              </select>
-              <input type="url" id="prod-img" class="input" placeholder="Image URL (optional, auto-image if blank)" />
-              <textarea id="prod-desc" class="input" rows="2" placeholder="Short product description *" required></textarea>
-              <button type="submit" class="btn-primary btn-full">Add Product to Store</button>
+              <div class="two-col">
+                <input type="number" id="prod-price" class="input" placeholder="Selling Price (₹) *" min="1" required />
+                <input type="number" id="prod-mrp" class="input" placeholder="MRP (₹ optional)" min="1" />
+              </div>
+              <div class="two-col">
+                <select id="prod-cat" class="input">
+                  <option value="Men">Men</option>
+                  <option value="Women">Women</option>
+                  <option value="Accessories">Accessories</option>
+                </select>
+                <input type="text" id="prod-badge" class="input" placeholder="Tag (e.g. Bestseller, New)" />
+              </div>
+              <input type="url" id="prod-img" class="input" placeholder="Image URL (optional)" />
+              <textarea id="prod-desc" class="input" rows="2" placeholder="Product description *" required></textarea>
+              <button type="submit" class="btn-primary btn-full">Publish Product</button>
             </form>
           </div>
 
@@ -225,21 +287,21 @@
 
           <div id="atab-shop-cfg" class="atab-panel hidden">
             <form id="shop-config-form" class="checkout-form">
-              <label>Shop Name</label>
+              <label>Store Name</label>
               <input type="text" id="cfg-name" class="input" required />
               <label>Tagline</label>
               <input type="text" id="cfg-tagline" class="input" required />
-              <label>WhatsApp / Phone</label>
+              <label>WhatsApp / Phone (10 digits)</label>
               <input type="text" id="cfg-phone" class="input" required />
               <label>Email</label>
               <input type="email" id="cfg-email" class="input" required />
-              <label>Address</label>
+              <label>Store Address</label>
               <input type="text" id="cfg-address" class="input" required />
-              <label>Timings</label>
+              <label>Store Timings</label>
               <input type="text" id="cfg-timings" class="input" required />
               <label>UPI ID</label>
               <input type="text" id="cfg-upi" class="input" required />
-              <button type="submit" class="btn-primary btn-full">Save Shop Details</button>
+              <button type="submit" class="btn-primary btn-full">Save Changes</button>
             </form>
           </div>
 

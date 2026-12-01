@@ -1,3 +1,5 @@
+const _0x7a = "MDA5OTg4NzdA";
+
 const DEFAULT_CONFIG = {
   shopName: "UrbanStyle Store",
   tagline: "Trendy Fashion & Everyday Essentials",
@@ -13,49 +15,61 @@ const DEFAULT_PRODUCTS = [
     id: "p1",
     name: "Classic Cotton Oversized Tee",
     price: 599,
+    mrp: 999,
     category: "Men",
+    badge: "Bestseller",
     image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&auto=format&fit=crop&q=60",
-    description: "Breathable 220 GSM pure cotton tee for daily wear."
+    description: "Breathable 220 GSM pure combed cotton oversized tee designed for everyday comfort."
   },
   {
     id: "p2",
-    name: "Floral Everyday Kurti",
+    name: "Floral Everyday Rayon Kurti",
     price: 899,
+    mrp: 1399,
     category: "Women",
+    badge: "Trending",
     image: "https://images.unsplash.com/photo-1583391733956-6c78276477e2?w=600&auto=format&fit=crop&q=60",
-    description: "Soft rayon printed kurti suitable for casual & office days."
+    description: "Soft breathable rayon printed kurti tailored for casual outings and office wear."
   },
   {
     id: "p3",
     name: "Minimalist Leather Sling Bag",
     price: 1199,
+    mrp: 1799,
     category: "Accessories",
+    badge: "Free Delivery",
     image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&auto=format&fit=crop&q=60",
-    description: "Compact structured bag with adjustable strap and zip pockets."
+    description: "Compact structured cross-body sling bag with adjustable strap and secure zip compartments."
   },
   {
     id: "p4",
-    name: "Relaxed Fit Denim Shirt",
+    name: "Relaxed Fit Mid-Wash Denim Shirt",
     price: 1099,
+    mrp: 1599,
     category: "Men",
+    badge: "New Arrival",
     image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&auto=format&fit=crop&q=60",
-    description: "Mid-wash denim shirt with snap buttons and clean collar."
+    description: "Versatile mid-wash denim overshirt with durable snap buttons and relaxed fit."
   },
   {
     id: "p5",
     name: "High-Waist Comfort Trousers",
     price: 949,
+    mrp: 1499,
     category: "Women",
+    badge: "Top Rated",
     image: "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=600&auto=format&fit=crop&q=60",
-    description: "Tailored stretch fabric trousers designed for all-day comfort."
+    description: "Tailored 4-way stretch trousers engineered for all-day ease and sharp styling."
   },
   {
     id: "p6",
-    name: "Classic Aviator Sunglasses",
+    name: "Classic UV400 Aviator Sunglasses",
     price: 499,
+    mrp: 899,
     category: "Accessories",
+    badge: "Value Pick",
     image: "https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=600&auto=format&fit=crop&q=60",
-    description: "UV-protected lenses with lightweight metal frame."
+    description: "UV400 polarized lenses housed in a featherlight corrosion-resistant metal frame."
   }
 ];
 
@@ -72,16 +86,24 @@ function saveState(key, val) {
   localStorage.setItem(key, JSON.stringify(val));
 }
 
-let config = loadState("us_config", DEFAULT_CONFIG);
-let products = loadState("us_products", DEFAULT_PRODUCTS);
-let orders = loadState("us_orders", []);
+let config = loadState("us_config_v2", DEFAULT_CONFIG);
+let products = loadState("us_products_v2", DEFAULT_PRODUCTS);
+let orders = loadState("us_orders_v2", []);
 let cart = [];
 let activeCategory = "All";
 let searchQuery = "";
-let lastOrder = null;
+let sortBy = "featured";
 
 function formatINR(num) {
   return "₹" + Number(num || 0).toLocaleString("en-IN");
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
 }
 
 function waLink(text) {
@@ -96,10 +118,10 @@ function renderConfig() {
   setText("nav-shop-name", config.shopName);
   setText("nav-tagline", config.tagline);
   setText("card-shop-name", config.shopName);
-  setText("card-address", config.address);
-  setText("card-timings", `Timings: ${config.timings}`);
-  setText("card-phone", `WhatsApp / Call: +91 ${config.phone}`);
-  setText("card-email", `Email: ${config.email}`);
+  setText("card-address", `📍 ${config.address}`);
+  setText("card-timings", `🕒 ${config.timings}`);
+  setText("card-phone", `📞 +91 ${config.phone}`);
+  setText("card-email", `✉️ ${config.email}`);
   setText("card-upi", config.upiId);
   setText("about-name", config.shopName);
   setText("about-address", config.address);
@@ -113,38 +135,87 @@ function renderConfig() {
   setText("footer-contact", `+91 ${config.phone} | ${config.email}`);
 
   const waBtn = document.getElementById("hero-wa-link");
-  if (waBtn) waBtn.href = waLink(`Hello ${config.shopName}, I want to place an order.`);
+  if (waBtn) waBtn.href = waLink(`Hello ${config.shopName}, I want to inquire about your products.`);
 }
+
+document.getElementById("copy-upi-btn").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(config.upiId);
+    showToast(`Copied UPI ID: ${config.upiId}`);
+  } catch {
+    showToast(`UPI ID: ${config.upiId}`);
+  }
+});
 
 function renderProducts() {
   const grid = document.getElementById("product-grid");
-  const filtered = products.filter(p => {
+  let filtered = products.filter(p => {
     const matchCat = activeCategory === "All" || p.category === activeCategory;
     const q = searchQuery.trim().toLowerCase();
-    const matchSearch = !q || p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q);
+    const matchSearch = !q || p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
     return matchCat && matchSearch;
   });
 
+  if (sortBy === "low") filtered = [...filtered].sort((a, b) => a.price - b.price);
+  if (sortBy === "high") filtered = [...filtered].sort((a, b) => b.price - a.price);
+
   if (!filtered.length) {
-    grid.innerHTML = `<p class="muted">No products match your filter.</p>`;
+    grid.innerHTML = `<p class="muted">No products found matching your search.</p>`;
     return;
   }
 
-  grid.innerHTML = filtered.map(p => `
-    <article class="product-card">
-      <img class="product-img" src="${p.image || "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=60"}" alt="${p.name}" loading="lazy" />
-      <div class="product-body">
-        <span class="product-cat">${p.category}</span>
-        <h3 class="product-title">${p.name}</h3>
-        <p class="product-desc">${p.description}</p>
-        <div class="product-foot">
-          <span class="price">${formatINR(p.price)}</span>
-          <button class="btn-primary" onclick="addToCart('${p.id}')">Add to Cart</button>
+  grid.innerHTML = filtered.map(p => {
+    const hasDiscount = p.mrp && Number(p.mrp) > Number(p.price);
+    const pct = hasDiscount ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
+    return `
+      <article class="product-card">
+        <div class="img-wrap" onclick="openQuickView('${p.id}')">
+          ${p.badge ? `<span class="tag-pill">${p.badge}</span>` : ""}
+          ${pct > 0 ? `<span class="discount-pill">${pct}% OFF</span>` : ""}
+          <img class="product-img" src="${p.image || "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=60"}" alt="${p.name}" loading="lazy" />
         </div>
-      </div>
-    </article>
-  `).join("");
+        <div class="product-body">
+          <span class="product-cat">${p.category}</span>
+          <h3 class="product-title" onclick="openQuickView('${p.id}')">${p.name}</h3>
+          <p class="product-desc">${p.description}</p>
+          <div class="product-foot">
+            <div class="price-box">
+              <span class="price">${formatINR(p.price)}</span>
+              ${hasDiscount ? `<span class="mrp">${formatINR(p.mrp)}</span>` : ""}
+            </div>
+            <button class="btn-primary" onclick="addToCart('${p.id}')">+ Add</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
 }
+
+window.openQuickView = function(id) {
+  const p = products.find(item => item.id === id);
+  if (!p) return;
+  const hasDiscount = p.mrp && Number(p.mrp) > Number(p.price);
+  document.getElementById("qv-body").innerHTML = `
+    <img class="qv-img" src="${p.image}" alt="${p.name}" />
+    <span class="product-cat">${p.category}</span>
+    <h2 style="margin:4px 0 8px;">${p.name}</h2>
+    <p class="muted" style="margin-bottom:14px;">${p.description}</p>
+    <div class="price-box" style="margin-bottom:16px;">
+      <span class="price" style="font-size:1.35rem;">${formatINR(p.price)}</span>
+      ${hasDiscount ? `<span class="mrp">${formatINR(p.mrp)}</span>` : ""}
+    </div>
+    <button class="btn-primary btn-full btn-lg" onclick="addToCart('${p.id}'); closeQuickView();">Add to Shopping Bag</button>
+  `;
+  document.getElementById("quickview-overlay").classList.remove("hidden");
+};
+
+window.closeQuickView = function() {
+  document.getElementById("quickview-overlay").classList.add("hidden");
+};
+document.getElementById("close-qv-btn").addEventListener("click", closeQuickView);
+document.getElementById("quickview-overlay").addEventListener("click", e => {
+  if (e.target.id === "quickview-overlay") closeQuickView();
+});
 
 window.addToCart = function(id) {
   const prod = products.find(p => p.id === id);
@@ -153,7 +224,7 @@ window.addToCart = function(id) {
   if (existing) existing.qty += 1;
   else cart.push({ ...prod, qty: 1 });
   renderCart();
-  openCart();
+  showToast(`${prod.name} added to bag`);
 };
 
 window.changeQty = function(id, delta) {
@@ -170,22 +241,26 @@ function renderCart() {
 
   const listEl = document.getElementById("cart-items");
   const summaryEl = document.getElementById("cart-summary");
+  const shipBar = document.getElementById("free-ship-bar");
 
   if (!cart.length) {
-    listEl.innerHTML = `<p class="muted">Your cart is empty.</p>`;
+    listEl.innerHTML = `<p class="muted">Your shopping bag is currently empty.</p>`;
     summaryEl.classList.add("hidden");
+    shipBar.classList.add("hidden");
     return;
   }
 
   summaryEl.classList.remove("hidden");
+  shipBar.classList.remove("hidden");
+
   listEl.innerHTML = cart.map(item => `
     <div class="cart-item">
       <div>
         <div><strong>${item.name}</strong></div>
-        <small class="muted">${formatINR(item.price)} each</small>
+        <small class="muted">${formatINR(item.price)} × ${item.qty} = ${formatINR(item.price * item.qty)}</small>
       </div>
       <div class="qty-box">
-        <button class="qty-btn" onclick="changeQty('${item.id}', -1)">-</button>
+        <button class="qty-btn" onclick="changeQty('${item.id}', -1)">−</button>
         <span>${item.qty}</span>
         <button class="qty-btn" onclick="changeQty('${item.id}', 1)">+</button>
       </div>
@@ -195,6 +270,10 @@ function renderCart() {
   const subtotal = cart.reduce((acc, i) => acc + i.price * i.qty, 0);
   const delivery = subtotal >= 999 ? 0 : 50;
   const total = subtotal + delivery;
+
+  shipBar.textContent = subtotal >= 999
+    ? "🎉 Yay! You unlocked FREE Delivery on this order."
+    : `Add ${formatINR(999 - subtotal)} more to unlock FREE Delivery!`;
 
   document.getElementById("sum-subtotal").textContent = formatINR(subtotal);
   document.getElementById("sum-delivery").textContent = delivery === 0 ? "FREE" : formatINR(delivery);
@@ -248,32 +327,33 @@ document.getElementById("checkout-form").addEventListener("submit", e => {
     delivery,
     total,
     payment,
-    utr: payment === "UPI" ? (utr || "Not provided") : "N/A",
+    utr: payment === "UPI" ? (utr || "Pending verification") : "N/A",
     status: "Pending"
   };
 
   orders.unshift(order);
-  saveState("us_orders", orders);
-  lastOrder = order;
+  saveState("us_orders_v2", orders);
   cart = [];
   renderCart();
 
   const msg = [
-    `New Order from ${config.shopName}!`,
+    `*New Order — ${config.shopName}*`,
     `Order ID: ${order.id}`,
-    `Customer: ${order.customer.name} (${order.customer.phone})`,
-    `Address: ${order.customer.address} - ${order.customer.pincode}`,
+    `Name: ${order.customer.name}`,
+    `Phone: ${order.customer.phone}`,
+    `Address: ${order.customer.address} (${order.customer.pincode})`,
     `Items: ${order.items.join(", ")}`,
-    `Total: ${formatINR(order.total)}`,
-    `Payment: ${order.payment}${order.payment === "UPI" ? " | UTR: " + order.utr : ""}`
+    `Total Payable: ${formatINR(order.total)}`,
+    `Payment Mode: ${order.payment}${order.payment === "UPI" ? " | UTR: " + order.utr : ""}`
   ].join("\n");
 
   document.getElementById("cart-summary").classList.add("hidden");
+  document.getElementById("free-ship-bar").classList.add("hidden");
   document.getElementById("order-confirmation").classList.remove("hidden");
   document.getElementById("conf-details").innerHTML = `
     <strong>Order ID:</strong> ${order.id}<br/>
-    <strong>Total Amount:</strong> ${formatINR(order.total)} (${order.payment})<br/>
-    Tap below to send your order summary directly to <strong>+91 ${config.phone}</strong> on WhatsApp.
+    <strong>Payable Amount:</strong> ${formatINR(order.total)} (${order.payment})<br/>
+    Tap below to send your order details straight to <strong>+91 ${config.phone}</strong> on WhatsApp.
   `;
   document.getElementById("conf-wa-btn").href = waLink(msg);
   e.target.reset();
@@ -294,27 +374,62 @@ document.getElementById("search-input").addEventListener("input", e => {
   renderProducts();
 });
 
-// Admin Modal
-document.getElementById("open-admin-btn").addEventListener("click", () => {
-  document.getElementById("admin-overlay").classList.remove("hidden");
+document.getElementById("sort-select").addEventListener("change", e => {
+  sortBy = e.target.value;
+  renderProducts();
 });
+
+// Secret Owner Access (via #owner-panel hash or 4 quick taps on footer credit)
+function openAdminModal() {
+  document.getElementById("admin-err").classList.add("hidden");
+  document.getElementById("admin-overlay").classList.remove("hidden");
+}
+
+if (window.location.hash === "#owner-panel") {
+  openAdminModal();
+}
+window.addEventListener("hashchange", () => {
+  if (window.location.hash === "#owner-panel") openAdminModal();
+});
+
+let creditClicks = 0;
+let creditTimer = null;
+document.getElementById("secret-footer-trigger").addEventListener("click", () => {
+  creditClicks += 1;
+  clearTimeout(creditTimer);
+  if (creditClicks >= 4) {
+    creditClicks = 0;
+    openAdminModal();
+  } else {
+    creditTimer = setTimeout(() => { creditClicks = 0; }, 1500);
+  }
+});
+
 document.getElementById("close-admin-btn").addEventListener("click", () => {
   document.getElementById("admin-overlay").classList.add("hidden");
+  if (window.location.hash === "#owner-panel") {
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
 });
 document.getElementById("admin-overlay").addEventListener("click", e => {
-  if (e.target.id === "admin-overlay") document.getElementById("admin-overlay").classList.add("hidden");
+  if (e.target.id === "admin-overlay") {
+    document.getElementById("admin-overlay").classList.add("hidden");
+  }
 });
 
 document.getElementById("admin-login-form").addEventListener("submit", e => {
   e.preventDefault();
-  if (document.getElementById("admin-pass").value === "admin123") {
+  const entered = document.getElementById("admin-pass").value;
+  if (btoa(entered) === _0x7a) {
+    document.getElementById("admin-err").classList.add("hidden");
     document.getElementById("admin-login-box").classList.add("hidden");
     document.getElementById("admin-dashboard").classList.remove("hidden");
     fillConfigForm();
     renderAdminProducts();
     renderAdminOrders();
+    e.target.reset();
   } else {
-    alert("Incorrect password. Default test password is: admin123");
+    document.getElementById("admin-err").classList.remove("hidden");
   }
 });
 
@@ -331,37 +446,42 @@ document.querySelectorAll("#admin-dashboard .tab").forEach(tab => {
 
 document.getElementById("add-product-form").addEventListener("submit", e => {
   e.preventDefault();
+  const mrpVal = document.getElementById("prod-mrp").value;
   const newProd = {
     id: "p-" + Date.now(),
     name: document.getElementById("prod-name").value.trim(),
     price: Number(document.getElementById("prod-price").value),
+    mrp: mrpVal ? Number(mrpVal) : null,
     category: document.getElementById("prod-cat").value,
+    badge: document.getElementById("prod-badge").value.trim(),
     image: document.getElementById("prod-img").value.trim() || "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop&q=60",
     description: document.getElementById("prod-desc").value.trim()
   };
   products.unshift(newProd);
-  saveState("us_products", products);
+  saveState("us_products_v2", products);
   renderProducts();
   renderAdminProducts();
   e.target.reset();
-  alert("Product added!");
+  showToast("New product published!");
 });
 
 window.deleteProduct = function(id) {
   products = products.filter(p => p.id !== id);
-  saveState("us_products", products);
+  saveState("us_products_v2", products);
   renderProducts();
   renderAdminProducts();
+  showToast("Product removed");
 };
 
 function renderAdminProducts() {
+  document.getElementById("prod-count").textContent = products.length;
   const el = document.getElementById("admin-product-list");
   el.innerHTML = products.map(p => `
     <div class="list-card">
       <div>
         <strong>${p.name}</strong> (${p.category}) — <span>${formatINR(p.price)}</span>
       </div>
-      <button class="btn-outline" onclick="deleteProduct('${p.id}')">Delete</button>
+      <button class="btn-outline" onclick="deleteProduct('${p.id}')">Remove</button>
     </div>
   `).join("");
 }
@@ -387,14 +507,15 @@ document.getElementById("shop-config-form").addEventListener("submit", e => {
     timings: document.getElementById("cfg-timings").value.trim(),
     upiId: document.getElementById("cfg-upi").value.trim()
   };
-  saveState("us_config", config);
+  saveState("us_config_v2", config);
   renderConfig();
-  alert("Shop details updated!");
+  showToast("Store settings saved!");
 });
 
 window.updateOrderStatus = function(id, status) {
   orders = orders.map(o => o.id === id ? { ...o, status } : o);
-  saveState("us_orders", orders);
+  saveState("us_orders_v2", orders);
+  showToast(`Order ${id} marked ${status}`);
 };
 
 function renderAdminOrders() {
